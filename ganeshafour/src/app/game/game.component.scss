@@ -1,16 +1,64 @@
+.game-page {
+    min-height: 100vh;
+    width: min(980px, calc(100vw - 2rem));
+    margin: 0 auto;
+    padding: 1.5rem 0 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.game-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
 .logo {
-    width: 18rem;
-    height: 8rem;
+    width: min(18rem, 72vw);
+    height: 7.5rem;
     background-image: url('/img/logo.svg');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
-    margin-left: auto;
-    margin-right: auto;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
 }
 
-.container {
+.tagline {
+    margin: 0.35rem 0 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+    text-indent: 0.35em;
+}
+
+.game-main {
+    width: 100%;
     display: flex;
-    flex-direction: column;
     justify-content: center;
+}
+
+.game-footer {
+    margin-top: auto;
+    padding-top: 1.5rem;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.04em;
+}
+
+@media (max-width: 600px) {
+    .game-page {
+        padding-top: 1rem;
+    }
+
+    .logo {
+        height: 6rem;
+    }
+
+    .tagline {
+        font-size: 0.8rem;
+    }
 }

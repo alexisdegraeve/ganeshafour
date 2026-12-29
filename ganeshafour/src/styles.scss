@@ -1,14 +1,50 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles - Ganesha Four */
 
-body,
-html {
-    height: 100%;
-    background-color: black;
+:root {
+    --bg-top: #3a0505;
+    --bg-mid: #b31217;
+    --bg-bottom: #160202;
+    --board-bg: #1f2a3a;
+    --board-bg-2: #2c3a52;
+    --cell-empty: #f6f7fb;
+    --player: #2d8cff;
+    --player-light: #7dc0ff;
+    --computer: #ff4d5a;
+    --computer-light: #ff8a93;
+    --accent: #ffc107;
+    --text: #ffffff;
+    --text-muted: rgba(255, 255, 255, 0.72);
+    --surface: rgba(255, 255, 255, 0.08);
+    --surface-border: rgba(255, 255, 255, 0.16);
+    --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    min-height: 100%;
 }
 
 body {
-    background: linear-gradient(180deg, #A20806 0%, #F7261F 50%, #1A0202 100%);
-    height: 100%;
+    margin: 0;
+    font-family: 'Outfit', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(255, 190, 150, 0.25), transparent 60%),
+        radial-gradient(800px 400px at 80% 20%, rgba(255, 80, 80, 0.2), transparent 60%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bottom) 100%);
+    background-attachment: fixed;
     display: flex;
     justify-content: center;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+    font-family: inherit;
 }

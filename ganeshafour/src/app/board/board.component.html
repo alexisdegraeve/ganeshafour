@@ -1,39 +1,217 @@
-<div class="game">
-  @if (!startgame) {
-    @if (winner) {
-      @if (winner === 1) {
-        <div class="result">
-          <span class="text-win-lose">YOU <span class="yellow">WIN!</span></span>
-          <i class="bi bi-trophy-fill yellow"></i>
-        </div>
-      }
-      @if (winner === 2) {
-        <div class="result">
-          <span class="text-win-lose">YOU <span class="red outline">LOSE!</span></span>
-          <i class="bi bi-emoji-tear-fill  white"></i>
-        </div>
-      }
-    }
-  }
-
-  @if (startgame) {
-    <div class="board">
-      @for (row of myBoard; track row; let i = $index) {
-        <div class="d-flex">
-          @for (cell of row; track cell; let j = $index) {
-            <div class="case" [class.drop]="isJustPlayed(i, j)" [class.blue]="cell === 1" [class.red]="cell === 2" [class.empty]="!cell" (click)="activeCell(i,j,cell) ">
-            </div>
-          }
-        </div>
-      }
+﻿<div class="board-shell">
+  <div class="topbar">
+    <div class="lang-switch" [attr.aria-label]="t('language')">
+      <button type="button" class="lang-btn" [class.active]="lang === 'fr'" (click)="setLang('fr')">FR</button>
+      <span class="lang-sep">/</span>
+      <button type="button" class="lang-btn" [class.active]="lang === 'en'" (click)="setLang('en')">EN</button>
     </div>
-  }
 
-  @if (!startgame) {
-    <button class="btn btn-dark yellow" (click)="start()"> <i class="bi bi-play-fill"></i><span>Start</span></button>
-  }
-  @if (startgame) {
-    <button class="btn btn-dark  border-white" (click)="stop()"> <i class="bi bi-stop-fill red"></i><span>Stop</span></button>
-  }
+    <div class="timer" aria-live="polite">
+      <i class="bi bi-clock"></i>
+      <span class="timer-label">{{ t('time') }}</span>
+      <span class="timer-value">{{ formattedTime }}</span>
+    </div>
+  </div>
 
+  <div class="scoreboard">
+    <div class="player-card player-card--human" [class.active-turn]="startgame && !isComputerThinking && !winner && !isDraw">
+      <span class="player-dot player-dot--human"></span>
+      <span class="player-name">{{ t('player') }}</span>
+    </div>
+    <div class="versus">VS</div>
+    <div class="player-card player-card--computer" [class.active-turn]="startgame && isComputerThinking && !winner && !isDraw">
+      <span class="player-dot player-dot--computer"></span>
+      <span class="player-name">{{ t('computer') }}</span>
+    </div>
+  </div>
+
+  <p class="subtitle" *ngIf="!winner && !isDraw">{{ t('subtitle') }}</p>
+
+  <div class="status-row" *ngIf="startgame && !winner && !isDraw">
+    <span class="status-pill" [class.thinking]="isComputerThinking">
+      <span class="spinner" *ngIf="isComputerThinking" aria-hidden="true"></span>
+      <i class="bi" [ngClass]="isComputerThinking ? 'bi-cpu' : 'bi-hand-index-thumb'" *ngIf="!isComputerThinking"></i>
+      {{ isComputerThinking ? t('turnComputer') : t('turnPlayer') }}
+    </span>
+  </div>
+
+  <!-- Result: player wins -->
+  <div class="result-panel result-panel--win" *ngIf="winner === 1">
+    <div class="result-badge result-badge--win">
+      <i class="bi bi-trophy-fill"></i>
+      <span>{{ t('wins') }}</span>
+    </div>
+    <h2 class="result-title">
+      <span class="result-title-main">{{ t('youWin') }}</span>
+    </h2>
+    <p class="result-message">{{ t('youWinSub') }}</p>
+    <div class="win-celebration" aria-hidden="true">
+      <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" class="win-svg">
+        <defs>
+          <linearGradient id="trophyGold" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color:#FFE07A;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#F5A623;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        <!-- confetti -->
+        <circle cx="20" cy="25" r="4" fill="#FFD166"/>
+        <circle cx="200" cy="20" r="5" fill="#7DC0FF"/>
+        <circle cx="40" cy="70" r="3" fill="#FF8A93"/>
+        <circle cx="185" cy="65" r="4" fill="#A8E6A3"/>
+        <rect x="55" y="15" width="6" height="10" rx="2" fill="#7DC0FF" transform="rotate(20 58 20)"/>
+        <rect x="160" y="35" width="6" height="10" rx="2" fill="#FFD166" transform="rotate(-25 163 40)"/>
+        <rect x="25" y="95" width="8" height="5" rx="2" fill="#A8E6A3" transform="rotate(15 29 97)"/>
+        <rect x="190" y="95" width="8" height="5" rx="2" fill="#FF8A93" transform="rotate(-15 194 97)"/>
+        <!-- stars -->
+        <path d="M110 8 L113 16 L122 16 L115 22 L118 30 L110 25 L102 30 L105 22 L98 16 L107 16 Z" fill="#FFD166"/>
+        <path d="M30 45 L32 50 L37 50 L33 53 L35 58 L30 55 L25 58 L27 53 L23 50 L28 50 Z" fill="#FFE07A" opacity="0.9"/>
+        <path d="M190 45 L192 50 L197 50 L193 53 L195 58 L190 55 L185 58 L187 53 L183 50 L188 50 Z" fill="#FFE07A" opacity="0.9"/>
+        <!-- trophy cup -->
+        <path d="M80 40 L85 78 Q110 95 135 78 L140 40 Z" fill="url(#trophyGold)" stroke="#D4891A" stroke-width="2"/>
+        <rect x="75" y="35" width="70" height="10" rx="5" fill="#F9C74F" stroke="#D4891A" stroke-width="1.5"/>
+        <!-- handles -->
+        <path d="M80 48 Q62 48 62 62 Q62 74 80 74" fill="none" stroke="#D4891A" stroke-width="3"/>
+        <path d="M140 48 Q158 48 158 62 Q158 74 140 74" fill="none" stroke="#D4891A" stroke-width="3"/>
+        <!-- stem and base -->
+        <rect x="103" y="86" width="14" height="12" rx="2" fill="#E6A93A" stroke="#D4891A" stroke-width="1.5"/>
+        <rect x="92" y="96" width="36" height="8" rx="3" fill="url(#trophyGold)" stroke="#D4891A" stroke-width="1.5"/>
+        <rect x="86" y="103" width="48" height="6" rx="3" fill="#D4891A"/>
+        <!-- 4 tokens on trophy -->
+        <circle cx="98" cy="58" r="6" fill="#2D8CFF" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="110" cy="58" r="6" fill="#2D8CFF" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="122" cy="58" r="6" fill="#2D8CFF" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="110" cy="71" r="6" fill="#2D8CFF" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Result: computer wins -->
+  <div class="result-panel result-panel--lose" *ngIf="winner === 2">
+    <div class="result-badge result-badge--lose">
+      <i class="bi bi-cpu-fill"></i>
+      <span>{{ t('loses') }}</span>
+    </div>
+    <h2 class="result-title">
+      <span class="result-title-main">{{ t('youLose') }}</span>
+    </h2>
+    <p class="result-message">{{ t('youLoseSub') }}</p>
+    <div class="lose-illustration" aria-hidden="true">
+      <svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg" class="lose-svg">
+        <defs>
+          <linearGradient id="robotBody" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color:#6B7C93;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#3E4C5E;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="robotScreen" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color:#1E2A38;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#121922;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        <!-- little stars / sparkles -->
+        <text x="28" y="40" font-size="18" fill="#FFD166">✦</text>
+        <text x="200" y="35" font-size="14" fill="#7DC0FF">✦</text>
+        <text x="210" y="90" font-size="10" fill="#FFD166">✦</text>
+
+        <!-- antenna -->
+        <line x1="120" y1="18" x2="120" y2="38" stroke="#8A9BB0" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="120" cy="14" r="5" fill="#FF6B6B"/>
+        <circle cx="120" cy="14" r="2.5" fill="#FFB3B3"/>
+
+        <!-- head -->
+        <rect x="72" y="38" width="96" height="70" rx="16" fill="url(#robotBody)" stroke="#8A9BB0" stroke-width="2"/>
+        <!-- ears -->
+        <rect x="60" y="58" width="12" height="28" rx="5" fill="#55657A"/>
+        <rect x="168" y="58" width="12" height="28" rx="5" fill="#55657A"/>
+
+        <!-- screen / face -->
+        <rect x="82" y="48" width="76" height="50" rx="10" fill="url(#robotScreen)" stroke="#5A6E85" stroke-width="1.5"/>
+
+        <!-- happy eyes -->
+        <path d="M96 66 Q102 60 108 66" fill="none" stroke="#7DFFB2" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M132 66 Q138 60 144 66" fill="none" stroke="#7DFFB2" stroke-width="2.5" stroke-linecap="round"/>
+
+        <!-- smile -->
+        <path d="M105 82 Q120 94 135 82" fill="none" stroke="#7DFFB2" stroke-width="2.5" stroke-linecap="round"/>
+
+        <!-- cheeks -->
+        <circle cx="92" cy="78" r="4" fill="#FF8A93" opacity="0.5"/>
+        <circle cx="148" cy="78" r="4" fill="#FF8A93" opacity="0.5"/>
+
+        <!-- body -->
+        <rect x="85" y="112" width="70" height="28" rx="10" fill="url(#robotBody)" stroke="#8A9BB0" stroke-width="2"/>
+        <!-- chest light -->
+        <circle cx="120" cy="126" r="6" fill="#1E2A38" stroke="#5A6E85" stroke-width="1.5"/>
+        <circle cx="120" cy="126" r="3" fill="#FF5A6A"/>
+
+        <!-- arms up (celebration) -->
+        <path d="M85 118 L60 100 L52 105" fill="none" stroke="#8A9BB0" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="50" cy="106" r="5" fill="#6B7C93" stroke="#8A9BB0" stroke-width="1.5"/>
+        <path d="M155 118 L180 100 L188 105" fill="none" stroke="#8A9BB0" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="190" cy="106" r="5" fill="#6B7C93" stroke="#8A9BB0" stroke-width="1.5"/>
+
+        <!-- little red tokens at feet -->
+        <circle cx="95" cy="148" r="7" fill="#FF4D5A" stroke="#CC2F3C" stroke-width="1.5"/>
+        <circle cx="120" cy="150" r="7" fill="#FF4D5A" stroke="#CC2F3C" stroke-width="1.5"/>
+        <circle cx="145" cy="148" r="7" fill="#FF4D5A" stroke="#CC2F3C" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Result: draw -->
+  <div class="result-panel result-panel--draw" *ngIf="isDraw">
+    <div class="result-badge result-badge--draw">
+      <i class="bi bi-dash-circle-fill"></i>
+      <span>{{ t('drawTitle') }}</span>
+    </div>
+    <h2 class="result-title">
+      <span class="result-title-main">{{ t('draw') }}</span>
+    </h2>
+    <p class="result-message">{{ t('drawSub') }}</p>
+    <div class="draw-illustration" aria-hidden="true">
+      <svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg" class="draw-svg">
+        <circle cx="55" cy="50" r="22" fill="#2D8CFF" opacity="0.9"/>
+        <circle cx="105" cy="50" r="22" fill="#FF4D5A" opacity="0.9"/>
+        <text x="80" y="58" text-anchor="middle" font-size="26" font-weight="800" fill="#FFFFFF" font-family="Outfit, sans-serif">=</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Board -->
+  <div class="board-area" *ngIf="startgame">
+    <div class="board" [class.board--thinking]="isComputerThinking">
+      <div class="board-col-hit" *ngFor="let col of [].constructor(cols); let c = index"
+           (click)="onCellClick(c)"
+           [class.disabled]="isComputerThinking || winner || isDraw"
+           [attr.data-col]="c">
+        <div class="board-cells">
+          <div class="cell-wrap" *ngFor="let row of [].constructor(rows); let r = index">
+            <div class="case"
+                 [class.empty]="board[r][c] === 0"
+                 [class.blue]="board[r][c] === 1"
+                 [class.red]="board[r][c] === 2"
+                 [class.drop]="isJustPlayed(r, c)"
+                 [class.win-cell]="isWinningCell(r, c)">
+              <span class="token-shine" *ngIf="board[r][c] !== 0"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="board-base"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-action btn-action--start" (click)="start()" *ngIf="!startgame && !winner && !isDraw">
+      <i class="bi bi-play-fill"></i>
+      <span>{{ t('start') }}</span>
+    </button>
+    <button class="btn-action btn-action--start" (click)="start()" *ngIf="winner || isDraw">
+      <i class="bi bi-arrow-repeat"></i>
+      <span>{{ t('restart') }}</span>
+    </button>
+    <button class="btn-action btn-action--stop" (click)="stop()" *ngIf="startgame && !winner && !isDraw">
+      <i class="bi bi-stop-fill"></i>
+      <span>{{ t('stop') }}</span>
+    </button>
+  </div>
 </div>
