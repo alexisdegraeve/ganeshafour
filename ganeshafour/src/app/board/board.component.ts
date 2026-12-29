@@ -1,9 +1,9 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-board',
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
 })

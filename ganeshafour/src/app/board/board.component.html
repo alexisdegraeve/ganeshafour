@@ -1,30 +1,39 @@
 <div class="game">
-    <ng-container *ngIf="!startgame">
-        <ng-container *ngIf="winner">
-
-            <div *ngIf="winner === 1" class="result">
-                <span class="text-win-lose">YOU <span class="yellow">WIN!</span></span>
-                <i class="bi bi-trophy-fill yellow"></i>
-            </div>
-            <div *ngIf="winner === 2" class="result">
-                <span class="text-win-lose">YOU <span class="red outline">LOSE!</span></span>
-                <i class="bi bi-emoji-tear-fill  white"></i>
-            </div>
-        </ng-container>
-    </ng-container>
-
-    <ng-container *ngIf="startgame">
-        <div class="board">
-
-            <div *ngFor="let row of myBoard; let i = index" class="d-flex">
-                <div *ngFor="let cell of row; let j = index" class="case" [class.drop]="isJustPlayed(i, j)" [class.blue]="cell === 1" [class.red]="cell === 2" [class.empty]="!cell" (click)="activeCell(i,j,cell) ">
-                </div>
-
-            </div>
+  @if (!startgame) {
+    @if (winner) {
+      @if (winner === 1) {
+        <div class="result">
+          <span class="text-win-lose">YOU <span class="yellow">WIN!</span></span>
+          <i class="bi bi-trophy-fill yellow"></i>
         </div>
-    </ng-container>
+      }
+      @if (winner === 2) {
+        <div class="result">
+          <span class="text-win-lose">YOU <span class="red outline">LOSE!</span></span>
+          <i class="bi bi-emoji-tear-fill  white"></i>
+        </div>
+      }
+    }
+  }
 
-    <button class="btn btn-dark yellow" (click)="start()" *ngIf="!startgame"> <i class="bi bi-play-fill"></i><span>Start</span></button>
-    <button class="btn btn-dark  border-white" (click)="stop()" *ngIf="startgame"> <i class="bi bi-stop-fill red"></i><span>Stop</span></button>
+  @if (startgame) {
+    <div class="board">
+      @for (row of myBoard; track row; let i = $index) {
+        <div class="d-flex">
+          @for (cell of row; track cell; let j = $index) {
+            <div class="case" [class.drop]="isJustPlayed(i, j)" [class.blue]="cell === 1" [class.red]="cell === 2" [class.empty]="!cell" (click)="activeCell(i,j,cell) ">
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (!startgame) {
+    <button class="btn btn-dark yellow" (click)="start()"> <i class="bi bi-play-fill"></i><span>Start</span></button>
+  }
+  @if (startgame) {
+    <button class="btn btn-dark  border-white" (click)="stop()"> <i class="bi bi-stop-fill red"></i><span>Stop</span></button>
+  }
 
 </div>
