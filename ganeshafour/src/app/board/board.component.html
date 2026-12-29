@@ -179,12 +179,12 @@
   <!-- Board -->
   <div class="board-area" *ngIf="startgame">
     <div class="board" [class.board--thinking]="isComputerThinking">
-      <div class="board-col-hit" *ngFor="let col of [].constructor(cols); let c = index"
+      <div class="board-col-hit" *ngFor="let c of colIndexes"
            (click)="onCellClick(c)"
            [class.disabled]="isComputerThinking || winner || isDraw"
            [attr.data-col]="c">
         <div class="board-cells">
-          <div class="cell-wrap" *ngFor="let row of [].constructor(rows); let r = index">
+          <div class="cell-wrap" *ngFor="let r of rowIndexes">
             <div class="case"
                  [class.empty]="board[r][c] === 0"
                  [class.blue]="board[r][c] === 1"

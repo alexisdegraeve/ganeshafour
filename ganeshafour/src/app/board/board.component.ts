@@ -1,5 +1,5 @@
 ﻿import { CommonModule } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
 
 type Cell = 0 | 1 | 2; // 0 empty, 1 player, 2 computer
 type Lang = 'fr' | 'en';
@@ -18,6 +18,8 @@ interface Move {
 export class BoardComponent implements OnDestroy {
   readonly rows = 6;
   readonly cols = 7;
+  readonly rowIndexes = [0, 1, 2, 3, 4, 5];
+  readonly colIndexes = [0, 1, 2, 3, 4, 5, 6];
 
   board: Cell[][] = this.createBoard();
   lastMove: Move | null = null;
@@ -31,6 +33,9 @@ export class BoardComponent implements OnDestroy {
   private timerId: ReturnType<typeof setInterval> | null = null;
   private computerTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private gameToken = 0;
+  private destroyed = false;
+
+  constructor(private cdr: ChangeDetectorRef) {}
 
   readonly i18n: Record<Lang, Record<string, string>> = {
     fr: {
@@ -78,6 +83,7 @@ export class BoardComponent implements OnDestroy {
   };
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.clearTimer();
     this.clearComputerTimeout();
   }
@@ -171,7 +177,9 @@ export class BoardComponent implements OnDestroy {
   private startTimer(): void {
     this.clearTimer();
     this.timerId = setInterval(() => {
+      if (this.destroyed) return;
       this.elapsedSeconds++;
+      this.cdr.detectChanges();
     }, 1000);
   }
 
@@ -219,30 +227,37 @@ export class BoardComponent implements OnDestroy {
     const token = this.gameToken;
     this.clearComputerTimeout();
     this.computerTimeoutId = setTimeout(() => {
-      if (token !== this.gameToken || this.winner || this.isDraw) {
-        this.isComputerThinking = false;
-        return;
-      }
-
-      const move = this.pickComputerMove();
-      if (move) {
-        this.placeToken(move.row, move.col, 2);
-
-        if (this.checkWinner(move.row, move.col, 2)) {
-          this.winner = 2;
-          this.endGame();
+      try {
+        if (token !== this.gameToken || this.winner || this.isDraw) {
           return;
         }
 
-        if (this.isBoardFull()) {
-          this.isDraw = true;
-          this.endGame();
-          return;
+        const move = this.pickComputerMove();
+        if (move) {
+          this.placeToken(move.row, move.col, 2);
+
+          if (this.checkWinner(move.row, move.col, 2)) {
+            this.winner = 2;
+            this.endGame();
+            return;
+          }
+
+          if (this.isBoardFull()) {
+            this.isDraw = true;
+            this.endGame();
+            return;
+          }
+        }
+      } finally {
+        // Débloquer le tour joueur uniquement si cette action est encore la partie en cours
+        if (token === this.gameToken && !this.winner && !this.isDraw) {
+          this.isComputerThinking = false;
+        }
+        if (!this.destroyed) {
+          this.cdr.detectChanges();
         }
       }
-
-      this.isComputerThinking = false;
-    }, 450);
+    }, 1500);
   }
 
   private pickComputerMove(): Move | null {
